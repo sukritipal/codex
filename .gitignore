@@ -1,0 +1,11 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local verification artifacts
+initial-check.png
+interaction-check.png
+mobile-check.png
+annotated-download.png
+session-download.json

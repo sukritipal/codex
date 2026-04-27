@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Photo Review Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <p class="eyebrow">Product Photo Review</p>
+          <h1>Review Studio</h1>
+        </div>
+        <div class="session-tools">
+          <button
+            id="upload-trigger"
+            class="icon-button"
+            type="button"
+            aria-label="Upload image"
+            data-tooltip="Upload image (U)"
+            title="Upload image (U)"
+          >
+            <i data-lucide="image-up"></i>
+          </button>
+          <button
+            id="load-demo"
+            class="ghost-button"
+            type="button"
+          >
+            Load demo photo
+          </button>
+          <button
+            id="restore-session"
+            class="ghost-button hidden"
+            type="button"
+          >
+            Restore last session
+          </button>
+          <input id="image-input" type="file" accept="image/*" hidden />
+          <input id="session-input" type="file" accept=".json,application/json" hidden />
+        </div>
+      </header>
+
+      <div class="toolbar" role="toolbar" aria-label="Annotation tools">
+        <div class="toolbar-group">
+          <button
+            id="tool-pan"
+            class="icon-button is-active"
+            type="button"
+            aria-label="Pan and move"
+            aria-pressed="true"
+            data-tool="pan"
+            data-tooltip="Pan and move (V or Space)"
+            title="Pan and move (V or Space)"
+          >
+            <i data-lucide="hand"></i>
+          </button>
+          <button
+            id="tool-rect"
+            class="icon-button"
+            type="button"
+            aria-label="Rectangle annotation"
+            aria-pressed="false"
+            data-tool="rect"
+            data-tooltip="Rectangle annotation (R)"
+            title="Rectangle annotation (R)"
+          >
+            <i data-lucide="square"></i>
+          </button>
+          <button
+            id="tool-freehand"
+            class="icon-button"
+            type="button"
+            aria-label="Freehand annotation"
+            aria-pressed="false"
+            data-tool="freehand"
+            data-tooltip="Freehand annotation (F)"
+            title="Freehand annotation (F)"
+          >
+            <i data-lucide="pen-line"></i>
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <button
+            id="zoom-out"
+            class="icon-button"
+            type="button"
+            aria-label="Zoom out"
+            data-tooltip="Zoom out (-)"
+            title="Zoom out (-)"
+          >
+            <i data-lucide="zoom-out"></i>
+          </button>
+          <button
+            id="fit-view"
+            class="icon-button"
+            type="button"
+            aria-label="Fit to screen"
+            data-tooltip="Fit to screen (0)"
+            title="Fit to screen (0)"
+          >
+            <i data-lucide="scan-search"></i>
+          </button>
+          <button
+            id="zoom-in"
+            class="icon-button"
+            type="button"
+            aria-label="Zoom in"
+            data-tooltip="Zoom in (+)"
+            title="Zoom in (+)"
+          >
+            <i data-lucide="zoom-in"></i>
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <button
+            id="undo"
+            class="icon-button"
+            type="button"
+            aria-label="Undo"
+            data-tooltip="Undo (Ctrl/Cmd+Z)"
+            title="Undo (Ctrl/Cmd+Z)"
+          >
+            <i data-lucide="undo-2"></i>
+          </button>
+          <button
+            id="redo"
+            class="icon-button"
+            type="button"
+            aria-label="Redo"
+            data-tooltip="Redo (Ctrl/Cmd+Shift+Z)"
+            title="Redo (Ctrl/Cmd+Shift+Z)"
+          >
+            <i data-lucide="redo-2"></i>
+          </button>
+          <button
+            id="delete-selected"
+            class="icon-button"
+            type="button"
+            aria-label="Delete selected annotation"
+            data-tooltip="Delete selected annotation (Delete)"
+            title="Delete selected annotation (Delete)"
+          >
+            <i data-lucide="trash-2"></i>
+          </button>
+        </div>
+
+        <div class="toolbar-group push-right">
+          <button
+            id="import-session"
+            class="icon-button"
+            type="button"
+            aria-label="Import saved review session"
+            data-tooltip="Import review session"
+            title="Import review session"
+          >
+            <i data-lucide="folder-open"></i>
+          </button>
+          <button
+            id="save-session"
+            class="icon-button"
+            type="button"
+            aria-label="Save review session"
+            data-tooltip="Save review session"
+            title="Save review session"
+          >
+            <i data-lucide="save"></i>
+          </button>
+          <button
+            id="export-image"
+            class="icon-button"
+            type="button"
+            aria-label="Export annotated image"
+            data-tooltip="Export annotated PNG"
+            title="Export annotated PNG"
+          >
+            <i data-lucide="download"></i>
+          </button>
+        </div>
+      </div>
+
+      <main class="workspace">
+        <section class="viewer-panel">
+          <div
+            id="dropzone"
+            class="dropzone"
+            aria-label="Product photo annotation area"
+          >
+            <canvas
+              id="annotation-canvas"
+              tabindex="0"
+              aria-label="Annotation canvas"
+            ></canvas>
+
+            <div id="empty-state" class="empty-state">
+              <div class="empty-copy">
+                <p class="eyebrow">Start a review</p>
+                <h2>Drop product photos here</h2>
+                <p>
+                  Upload a product image, mark issues with rectangles or freehand notes,
+                  then export the reviewed image or save the entire session.
+                </p>
+                <div class="empty-actions">
+                  <button id="empty-upload" class="primary-button" type="button">
+                    Upload photo
+                  </button>
+                  <button id="empty-demo" class="ghost-button" type="button">
+                    Use demo photo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="statusbar" aria-live="polite">
+            <div class="status-chip">
+              <span>Tool</span>
+              <strong id="status-tool">Pan and move</strong>
+            </div>
+            <div class="status-chip">
+              <span>Zoom</span>
+              <strong id="status-zoom">100%</strong>
+            </div>
+            <div class="status-chip">
+              <span>Selection</span>
+              <strong id="status-selection">None</strong>
+            </div>
+            <div class="status-chip">
+              <span>Session</span>
+              <strong id="status-session">Unsaved</strong>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Annotation Color</h2>
+              <span id="annotation-count">0 layers</span>
+            </div>
+            <div id="color-swatches" class="swatch-row" role="radiogroup" aria-label="Annotation color">
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>View</h2>
+              <span id="image-meta">No image loaded</span>
+            </div>
+            <label class="slider-field">
+              <span>Zoom level</span>
+              <input id="zoom-slider" type="range" min="0.25" max="6" step="0.05" value="1" />
+            </label>
+            <div class="hint-row">
+              <span>Wheel to zoom</span>
+              <span>Drag to pan or move selection</span>
+            </div>
+          </section>
+
+          <section class="panel layer-panel">
+            <div class="panel-header">
+              <h2>Layers</h2>
+              <span id="layer-summary">No annotations</span>
+            </div>
+            <div id="layer-list" class="layer-list" role="list" aria-label="Annotation layers"></div>
+          </section>
+
+          <section id="details-panel" class="panel hidden">
+            <div class="panel-header">
+              <h2>Selected Annotation</h2>
+              <span id="selected-type"></span>
+            </div>
+            <label class="text-field">
+              <span>Layer name</span>
+              <input id="annotation-label" type="text" maxlength="40" />
+            </label>
+            <div class="detail-grid">
+              <div>
+                <span>Color</span>
+                <strong id="selected-color"></strong>
+              </div>
+              <div>
+                <span>Geometry</span>
+                <strong id="selected-geometry"></strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel shortcuts-panel">
+            <div class="panel-header">
+              <h2>Keyboard</h2>
+              <span>Accessible shortcuts</span>
+            </div>
+            <div class="shortcut-grid">
+              <span>V / Space</span><strong>Pan and move</strong>
+              <span>R</span><strong>Rectangle tool</strong>
+              <span>F</span><strong>Freehand tool</strong>
+              <span>Delete</span><strong>Remove selection</strong>
+              <span>Arrow keys</span><strong>Nudge selection</strong>
+              <span>0 / +/-</span><strong>Fit and zoom</strong>
+              <span>Ctrl/Cmd+Z</span><strong>Undo and redo</strong>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="live-region" class="sr-only" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
